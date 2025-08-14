@@ -13,8 +13,18 @@ plugins {
 }
 
 val APP_VERSION = System.getenv("APP_VERSION") ?: project.findProperty("APP_VERSION") as? String ?: "unsetted."
+
+val SKIP_SIGN = System.getenv("SKIP_SIGN") ?: project.findProperty("SKIP_SIGN") as? String ?: "false"
 check(APP_VERSION.startsWith("v")) {
     "APP_VERSION not supported, current is $APP_VERSION"
+}
+
+check(SKIP_SIGN.toBooleanStrictOrNull() != null) {
+    "SKIP_SIGN not supported, current is $SKIP_SIGN"
+}
+
+if (SKIP_SIGN.toBooleanStrict()) {
+    println("SKIP SIGN was enabled")
 }
 
 group = "top.kagg886"
@@ -156,7 +166,9 @@ mavenPublishing {
         )
     )
     publishToMavenCentral(true)
-    signAllPublications()
+    if (!SKIP_SIGN.toBooleanStrict()) {
+        signAllPublications()
+    }
     coordinates(group.toString(), rootProject.name, version.toString())
     pom {
         name = "Pixko"
